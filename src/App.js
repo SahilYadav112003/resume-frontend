@@ -38,6 +38,21 @@ function App() {
     setLoading(false);
   };
 
+  // Add new files to existing files array
+  const handleFileChange = (e) => {
+    const selectedFiles = Array.from(e.target.files);
+    // Prevent duplicates
+    const newFiles = selectedFiles.filter(
+      (file) => !files.some((f) => f.name === file.name)
+    );
+    setFiles((prevFiles) => [...prevFiles, ...newFiles]);
+  };
+
+  // Remove a file from selected list
+  const handleRemoveFile = (index) => {
+    setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+  };
+
   return (
     <div
       style={{
@@ -61,7 +76,7 @@ function App() {
           AI Resume Analyzer
         </h1>
         <p style={{ textAlign: "center", color: "#555" }}>
-          Upload resumes and analyze them against a Job Description
+          Upload multiple resumes and analyze them against a Job Description
         </p>
 
         <textarea
@@ -85,13 +100,40 @@ function App() {
         <input
           type="file"
           multiple
-          onChange={(e) => setFiles(e.target.files)}
+          onChange={handleFileChange}
           style={{
             display: "block",
-            marginBottom: "20px",
+            marginBottom: "10px",
             fontSize: "15px",
           }}
         />
+
+        {files.length > 0 && (
+          <div style={{ marginBottom: "20px" }}>
+            <strong>Selected files:</strong>
+            <ul>
+              {files.map((file, idx) => (
+                <li key={idx}>
+                  {file.name}{" "}
+                  <button
+                    onClick={() => handleRemoveFile(idx)}
+                    style={{
+                      marginLeft: "10px",
+                      backgroundColor: "red",
+                      color: "white",
+                      border: "none",
+                      padding: "2px 6px",
+                      borderRadius: "4px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <button
           onClick={handleUpload}
@@ -139,7 +181,20 @@ function App() {
                   >
                     <td style={{ padding: "8px" }}>{r.name}</td>
                     <td style={{ padding: "8px" }}>{r.score}</td>
-                    <td style={{ padding: "8px" }}>{r.decision}</td>
+                    <td
+                      style={{
+                        padding: "8px",
+                        fontWeight: "bold",
+                        color:
+                          r.decision === "Fit"
+                            ? "green"
+                            : r.decision === "Moderate"
+                            ? "orange"
+                            : "red",
+                      }}
+                    >
+                      {r.decision}
+                    </td>
                     <td style={{ padding: "8px" }}>
                       {r.matched_skills.join(", ")}
                     </td>
@@ -153,6 +208,7 @@ function App() {
           </div>
         )}
       </div>
+
       <p style={{ textAlign: "center", marginTop: "20px", color: "#888" }}>
         &copy; 2026 Resume Analyzer
       </p>
